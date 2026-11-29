@@ -1,0 +1,12 @@
+{
+  "name": "phishguard-scanner-selenium",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selenium WebDriver automation for PhishGuard scanner test cases TC-06, TC-08 and TC-09",
+  "scripts": {
+    "test": "node --test scanner.test.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.27.0"
+  }
+}
