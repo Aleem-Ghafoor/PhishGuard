@@ -1,0 +1,5 @@
+[2026-11-29T16:29:06.704Z] Registration completed for selenium-1795969740141@example.com
+[2026-11-29T16:29:10.846Z] Login successful for selenium-1795969740141@example.com
+[2026-11-29T16:29:12.677Z] TC-06 PASS - Scan result: Legitimate; probability=0.3354
+[2026-11-29T16:29:13.491Z] TC-08 PASS - URL must start with http:// or https://
+[2026-11-29T16:29:14.323Z] TC-09 PASS - URL must not contain spaces.
