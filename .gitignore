@@ -24,4 +24,5 @@ datasets/raw/*.csv
 datasets/processed/
 .vscode/
 
+node_modules/   
 .coverage
