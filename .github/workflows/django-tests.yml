@@ -16,6 +16,9 @@ jobs:
     name: Run Django Tests
     runs-on: ubuntu-latest
 
+    env:
+      SECRET_KEY: "ci-test-only-secret-key-not-for-production"
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
