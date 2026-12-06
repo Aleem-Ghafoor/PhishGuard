@@ -23,3 +23,7 @@ db.sqlite3
 datasets/raw/*.csv
 datasets/processed/
 .vscode/
+
+# Test coverage data
+.coverage
+htmlcov/
