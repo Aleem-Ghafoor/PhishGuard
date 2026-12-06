@@ -1,0 +1,27 @@
+[
+  {
+    "test_id": "TC-06",
+    "input": "https://example.com",
+    "expected": "Scanner displays a scan result"
+  },
+  {
+    "test_id": "TC-07",
+    "input": "",
+    "expected": "Browser rejects empty input"
+  },
+  {
+    "test_id": "TC-08",
+    "input": "ftp://example.com",
+    "expected": "URL must start with http:// or https://"
+  },
+  {
+    "test_id": "TC-09",
+    "input": "https://example.com/my page",
+    "expected": "URL must not contain spaces"
+  },
+  {
+    "test_id": "TC-10",
+    "input": "https://example.com:abc",
+    "expected": "Browser rejects malformed URL"
+  }
+]

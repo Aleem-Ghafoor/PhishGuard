@@ -29,6 +29,38 @@ class URLValidationTests(SimpleTestCase):
     def test_rejects_whitespace(self):
         self.assertFalse(validate_url("https://example.com/a b")[0])
 
+# yaha humna jo testing ke ha 
+    def test_rejects_non_string_input(self):
+        self.assertEqual(
+            validate_url(None),
+            (False, "Please enter a URL.")
+        )
+
+    def test_rejects_empty_input(self):
+        self.assertEqual(
+            validate_url(""),
+            (False, "Please enter a URL.")
+        )
+
+    def test_rejects_whitespace_only_input(self):
+        self.assertEqual(
+            validate_url("   "),
+            (False, "Please enter a URL.")
+        )
+
+    def test_rejects_missing_hostname(self):
+        self.assertEqual(
+            validate_url("https:///path"),
+            (False, "Please enter a valid URL.")
+        )
+
+    def test_handles_url_parsing_value_error(self):
+        self.assertEqual(
+            validate_url("http://[::1"),
+            (False, "Invalid URL format or port number.")
+        )
+
+
 
 class ScanAPITests(TestCase):
     def setUp(self):
