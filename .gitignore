@@ -1,4 +1,3 @@
-
 # Python virtual environments
 venv/
 .venv/
@@ -24,5 +23,11 @@ datasets/raw/*.csv
 datasets/processed/
 .vscode/
 
+# Node.js dependencies
+node_modules/
+
+# Test coverage data
+.coverage
+htmlcov/
 node_modules/   
 .coverage
