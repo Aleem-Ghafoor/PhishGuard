@@ -91,3 +91,24 @@ class ScanAPITests(TestCase):
             response.json()["message"],
             "Something went wrong while scanning. Please try again.",
         )
+
+class ScannerServiceTests(SimpleTestCase):
+
+    @patch("scanner.services.predict_url")
+    def test_scan_url_returns_prediction_result(self, mock_predict_url):
+
+        expected_result = {
+            "url": "https://example.com",
+            "prediction": "Legitimate",
+            "phishing_probability": 0.12,
+            "threshold": 0.5,
+        }
+
+        mock_predict_url.return_value = expected_result
+
+        from scanner.services import scan_url
+
+        result = scan_url("https://example.com")
+
+        self.assertEqual(result, expected_result)
+        mock_predict_url.assert_called_once_with("https://example.com")
