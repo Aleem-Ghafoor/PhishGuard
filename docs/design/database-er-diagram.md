@@ -1,80 +1,159 @@
+
 # PhishGuard — Database ER Diagram
 
-## MVP Entities
+**Version:** 1.1
+**Status:** Ready for Review
+**Date:** 9 December 2026
 
-The initial database uses Django's built-in User model plus two application models: `Scan` and `Prediction`.
+## 1. Database Overview
 
-## ER Diagram
+PhishGuard currently has two application-level database models:
+
+1. `CustomUser` — manages registered user accounts.
+2. `ScanHistory` — stores successful URL scan results for authenticated users.
+
+The application does not have separate `Scan` or `Prediction` models. Prediction details are stored directly in `ScanHistory`.
+
+## 2. Entity Relationship Diagram
 
 ```mermaid
 erDiagram
-    USER ||--o{ SCAN : submits
-    SCAN ||--o| PREDICTION : produces
+    CUSTOM_USER ||--o{ SCAN_HISTORY : has
 
-    USER {
-        int id PK
-        string username
-        string email
+    CUSTOM_USER {
+        bigint id PK
+        string email UK
         string password
+        string first_name
+        string last_name
+        boolean is_active
+        boolean is_staff
+        boolean is_superuser
+        datetime last_login
         datetime date_joined
     }
 
-    SCAN {
-        int id PK
-        int user_id FK
-        text submitted_url
+    SCAN_HISTORY {
+        bigint id PK
+        bigint user_id FK
+        string url
+        string prediction
+        float phishing_probability
         datetime scanned_at
-        string status
-    }
-
-    PREDICTION {
-        int id PK
-        int scan_id FK
-        string classification
-        float score
-        string model_version
-        datetime created_at
     }
 ```
 
-## Entity Definitions
+## 3. Entity Definitions
 
-### User
-Use Django's built-in `django.contrib.auth.models.User` initially. Do not create a duplicate custom user model unless a specific requirement justifies it.
+### 3.1 CustomUser
 
-### Scan
-Suggested fields:
-- `id`: primary key.
-- `user`: nullable foreign key to User; null for guest scans.
-- `submitted_url`: submitted URL string.
-- `scanned_at`: timestamp.
-- `status`: status such as `pending`, `completed`, or `failed`.
+**Implementation:** `accounts/models.py`
 
-### Prediction
-Suggested fields:
-- `id`: primary key.
-- `scan`: one-to-one relationship to Scan.
-- `classification`: supported class, such as `phishing` or `legitimate`.
-- `score`: model score with documented meaning and range.
-- `model_version`: identifier for the model used.
-- `created_at`: timestamp.
+The application uses a custom Django user model that extends `AbstractUser`.
 
-## Relationships and Cardinality
+The default `username` field is removed, and email is configured as the unique login identifier.
 
-| Relationship | Cardinality | Explanation |
-|---|---|---|
-| User to Scan | One-to-many | One registered user can have many scans; guest scans have no user reference |
-| Scan to Prediction | One-to-zero-or-one | A scan may fail before prediction, or produce one prediction |
+| Field        | Type          | Description                |
+| ------------ | ------------- | -------------------------- |
+| id           | BigAutoField  | Primary key                |
+| email        | EmailField    | Unique email address       |
+| password     | CharField     | Hashed user password       |
+| first_name   | CharField     | User's first name          |
+| last_name    | CharField     | User's last name           |
+| is_active    | BooleanField  | Account active status      |
+| is_staff     | BooleanField  | Staff access permission    |
+| is_superuser | BooleanField  | Superuser permission       |
+| last_login   | DateTimeField | Last login timestamp       |
+| date_joined  | DateTimeField | Account creation timestamp |
 
-## Data Rules
-- A scan has a unique primary key.
-- Guest scans may have a null user reference.
-- Registered users may access only their own scans.
-- A failed scan may have no Prediction record.
-- Store a score only when a prediction is successfully generated.
-- Define whether the score is a probability, confidence estimate, or another model output before displaying it to users.
+Other inherited Django authentication fields and permission relationships are also provided by `AbstractUser`.
 
+**Important configuration:**
 
-## 5. Cache data used by scanner throttling
+- `username = None`
+- `USERNAME_FIELD = 'email'`
+- `email` has a unique constraint.
 
-PR #27 adds a cache-backed per-IP request counter for the public scan endpoint. This is transient cache state, not a relational database entity, and is therefore not shown in the ER diagram. The development configuration uses local-memory cache; multi-worker deployments require a shared cache backend for consistent enforcement.
+### 3.2 ScanHistory
+
+**Implementation:** `scanner/models.py`
+
+The `ScanHistory` model stores successful scan results belonging to authenticated users.
+
+| Field                | Type          | Description                    |
+| -------------------- | ------------- | ------------------------------ |
+| id                   | BigAutoField  | Primary key                    |
+| user                 | ForeignKey    | Reference to CustomUser        |
+| url                  | URLField      | Submitted URL                  |
+| prediction           | CharField     | Phishing or Legitimate         |
+| phishing_probability | FloatField    | Predicted phishing probability |
+| scanned_at           | DateTimeField | Scan creation timestamp        |
+
+**Model configuration:**
+
+- `user` references `settings.AUTH_USER_MODEL`.
+- `on_delete=models.CASCADE`.
+- `related_name='scan_history'`.
+- Records are ordered by newest scan first.
+
+## 4. Relationships and Cardinality
+
+| Relationship              | Cardinality | Explanation                                                 |
+| ------------------------- | ----------- | ----------------------------------------------------------- |
+| CustomUser to ScanHistory | One-to-Many | One registered user can have multiple scan-history records. |
+| ScanHistory to CustomUser | Many-to-One | Every scan-history record belongs to one user.              |
+
+The `user` foreign key is required and does not allow NULL values.
+
+## 5. Data Rules
+
+1. Every registered user has a unique email address.
+2. User passwords are handled through Django's password-hashing facilities.
+3. Each scan-history record must be associated with a registered user.
+4. A user can access only their own scan history.
+5. Deleting a user cascades deletion to their associated scan-history records.
+6. Guest scans are not persisted in the database.
+7. Prediction and phishing probability are stored directly in the `ScanHistory` record.
+8. The phishing probability represents the model's predicted probability for the phishing class.
+
+## 6. Guest Scan and Data Persistence
+
+Guest users can submit URLs and receive scan results. However, their scan results are not stored in `ScanHistory`.
+
+For authenticated users, a successful scan is saved with the corresponding user reference.
+
+Therefore, the database does not require a nullable user reference for guest scans.
+
+## 7. Rate-Limiting Cache
+
+The scanner also uses cache-based data for request throttling.
+
+- The rate limiter tracks requests by client IP.
+- The limit is 10 requests within 60 seconds.
+- The development configuration uses Django's local-memory cache.
+- Cache data is temporary and is not a relational database entity.
+- A shared cache backend is required for consistent enforcement across multiple application workers.
+
+For this reason, cache data is not included in the ER diagram.
+
+## 8. Implementation References
+
+| Component                    | Source File                             |
+| ---------------------------- | --------------------------------------- |
+| CustomUser model             | `accounts/models.py`                  |
+| ScanHistory model            | `scanner/models.py`                   |
+| CustomUser migration         | `accounts/migrations/0001_initial.py` |
+| ScanHistory migration        | `scanner/migrations/0001_initial.py`  |
+| Scan persistence logic       | `scanner/views.py`                    |
+| Rate-limiting implementation | `scanner/rate_limit.py`               |
+
+## 9. Revision History
+
+| Version | Date             | Description                                                                                         |
+| ------- | ---------------- | --------------------------------------------------------------------------------------------------- |
+| 1.0     | 17 November 2026 | Initial ER diagram draft                                                                            |
+| 1.1     | 9 December 2026  | Corrected entities, fields, relationships, and persistence rules according to actual implementation |
+
+---
+
+**End of Document**
