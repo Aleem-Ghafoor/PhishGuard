@@ -1,62 +1,111 @@
 # PhishGuard — Machine Learning Pipeline
 
-## Objective
+**Version:** 1.1  
+**Status:** Updated to reflect the V3 runtime implementation  
+**Reference:** SRS v1.1
 
-Train and evaluate a classifier that predicts whether a URL is phishing-related or legitimate using URL-derived features.
+## 1. Purpose and scope
 
-## Pipeline
+PhishGuard classifies submitted URL strings as **Legitimate** or **Phishing** using URL-derived features and a trained Random Forest model. This document distinguishes the model-development workflow from the prediction workflow used by the Django application.
+
+The current scanner analyzes the submitted URL string. It does not automatically visit, fetch, or execute the submitted website.
+
+## 2. Runtime prediction pipeline
 
 ```mermaid
 flowchart TD
-    A[Approved Labeled URL Dataset] --> B[Data Inspection]
-    B --> C[Data Cleaning and Deduplication]
-    C --> D[Label and Class Validation]
-    D --> E[Feature Extraction]
-    E --> F[Train / Validation / Test Split]
-    F --> G[Baseline Model Training]
-    G --> H[Model Evaluation]
-    H --> I{Meets Acceptance Thresholds?}
-    I -->|No| J[Review Features / Model / Data]
-    J --> G
-    I -->|Yes| K[Save Model and Feature Schema]
-    K --> L[Django Integration]
-    L --> N[URL Inference]
-    N --> O[Prediction and Score]
+    A[Submitted URL] --> B[Scanner API]
+    B --> C[HTTP method and rate-limit checks]
+    C --> D[URL validation]
+    D --> E[scanner.services.scan_url]
+    E --> F[ml_engine.predictor.predict_url]
+    F --> G[Extract 21 URL features]
+    G --> H[Arrange features in expected schema order]
+    H --> I[Load/use V3 Random Forest artifact]
+    I --> J[Calculate phishing probability]
+    J --> K[Compare probability with saved threshold]
+    K --> L[Return label and probability]
+    L --> M{Authenticated user?}
+    M -->|Yes| N[Save successful result in ScanHistory]
+    M -->|No| O[Do not persist guest scan]
+    N --> P[Return API response]
+    O --> P
 ```
 
-## Pipeline Stages
+## 3. Runtime components
 
-| Stage | Responsibility |
-|---|---|
-| Dataset inspection | Review source, labels, class balance, and data quality |
-| Cleaning | Handle duplicates, missing values, and malformed records |
-| Label validation | Confirm consistent phishing and legitimate labels |
-| Feature extraction | Derive URL characteristics using a documented schema |
-| Data splitting | Separate training, validation, and test data without leakage |
-| Model training | Train baseline and candidate classifiers |
-| Evaluation | Measure precision, recall, F1-score, confusion matrix, and other suitable metrics |
-| Model persistence | Save the trained model and feature schema |
-| Integration | Load the same preprocessing and model pipeline in Django |
+| Component | Responsibility | Implementation reference |
+|---|---|---|
+| Scanner view | Handles the HTTP request, method restriction, rate limiting, validation, response and conditional persistence | `scanner/views.py` |
+| URL validator | Rejects malformed or unsupported URL input before inference | `scanner/validation.py` |
+| Scanner service | Delegates the URL to the prediction module | `scanner/services.py::scan_url` |
+| Feature extractor | Extracts the 21 URL-based features expected by the current model | `ml_engine/feature_extractor.py` |
+| Predictor | Loads/uses the model artifact, checks feature compatibility and returns the prediction result | `ml_engine/predictor.py` |
+| Model artifact | Trained Random Forest model used for inference | `ml_engine/model/random_forest_v3_group.pkl` |
+| Scan history | Stores successful scan results for authenticated users | `scanner/models.py::ScanHistory` |
 
-## Evaluation Requirements
-- Use a held-out test set for final evaluation.
-- Check for duplicate URLs across data splits to reduce leakage.
-- Report class balance and per-class precision, recall, and F1-score.
-- Consider false negatives especially important because phishing URLs predicted as legitimate can expose users to risk.
-- Choose the model based on documented evaluation criteria, not accuracy alone.
+The scanner service is a thin delegation boundary. Request validation and scan-history persistence are handled by the scanner view, not by a separate complex service layer.
 
-## Inference Contract
-The inference module must:
-1. Accept a URL string.
-2. Validate and normalize it consistently with training.
-3. Extract features in the exact expected order.
-4. Return a supported class and a clearly defined score.
-5. Handle unsupported input and model errors without inventing a prediction.
+## 4. Model and feature contract
 
-## Security Note
-The MVP analyzes the URL string only. It must not automatically visit, execute, or fetch the submitted URL.
+The current V3 inference contract uses:
 
+- **Model family:** Random Forest classifier.
+- **Feature count:** 21 URL-derived features.
+- **Model artifact:** `ml_engine/model/random_forest_v3_group.pkl`.
+- **Decision rule:** The phishing probability is compared with the threshold stored with the model artifact. The current V3 training configuration uses a threshold of `0.5`; runtime code should continue to read the saved metadata rather than silently hard-code a different value.
+- **Output:** Classification label and phishing probability.
 
-## 8. Scanner-to-model boundary and request controls
+The feature names, ordering, and model metadata must remain compatible. Changing feature extraction without retraining or validating the artifact can produce invalid predictions.
 
-The Django scanner validates the submitted URL and applies API rate limiting before calling the ML inference service. The rate limiter is an application-layer control; it does not alter the 21-feature model schema, model artifact, threshold, or recorded V3 evaluation metrics. The model remains a URL-feature classifier and does not itself implement request throttling or website fetching.
+## 5. Model-development workflow
+
+```mermaid
+flowchart TD
+    A[Approved labeled URL data] --> B[Inspect data and labels]
+    B --> C[Clean and deduplicate]
+    C --> D[Validate classes and labels]
+    D --> E[Extract URL features]
+    E --> F[Create leakage-aware data split]
+    F --> G[Train candidate classifiers]
+    G --> H[Evaluate on held-out data]
+    H --> I{Acceptance criteria met?}
+    I -->|No| J[Review data, features or model]
+    J --> G
+    I -->|Yes| K[Save model and metadata]
+    K --> L[Validate runtime compatibility]
+    L --> M[Integrate with Django predictor]
+```
+
+Training and evaluation scripts are development-time tools. They are not executed for every incoming scan request.
+
+## 6. Evaluation and quality controls
+
+Model evaluation should consider more than accuracy. Record class balance, confusion matrix, precision, recall, F1-score and ROC-AUC where applicable. False negatives deserve particular attention because a phishing URL classified as legitimate may expose a user to risk.
+
+The V3 work uses a group-aware data split to reduce leakage between related URL groups. Evaluation figures should be copied only from the corresponding V3 report and must not be mixed with results from earlier model versions.
+
+## 7. Scanner controls are separate from model behaviour
+
+The scanner API applies a per-client-IP limit of 10 requests per 60-second window. URL validation and rate limiting are request controls around the model; they are not model features and do not change the model's 21-feature schema.
+
+The development configuration uses Django's local-memory cache. A shared cache is required for consistent rate limiting across multiple workers or instances.
+
+## 8. Limitations and verification
+
+- The application classifies URL strings; it does not crawl or execute submitted websites.
+- Guest scan results are not stored. Successful authenticated scans are stored in `ScanHistory`.
+- A test that mocks the prediction service does not prove that the real model artifact loads successfully.
+- End-to-end inference must be verified in the target environment before claiming deployment readiness.
+- Training-data reproducibility depends on the availability of the required source and processed datasets.
+
+## 9. Related files
+
+- `ml_engine/feature_extractor.py`
+- `ml_engine/predictor.py`
+- `ml_engine/model/random_forest_v3_group.pkl`
+- `scanner/views.py`
+- `scanner/services.py`
+- `scanner/validation.py`
+- `scanner/models.py`
+- `docs/requirements/SRS.md`

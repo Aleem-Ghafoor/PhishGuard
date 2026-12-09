@@ -1,44 +1,112 @@
-# Scanner API Hardening — PR #27
+# PhishGuard — Scanner API Hardening
 
-## Scope
+**Version:** 1.1  
+**Implementation reference:** PR #27 — `fix/scanner-hardening`  
+**Status:** Implementation-aligned documentation
 
-This document records the scanner endpoint changes introduced by PR #27 (`fix/scanner-hardening`). The scan endpoint remains public for both guests and authenticated users.
+## 1. Purpose
 
-## Request flow
+This document records the protections implemented around the public URL scanning API. The scanner remains available to guest and authenticated users. Rate limiting and input validation reduce misuse and reject malformed input before inference.
 
-1. The client sends a POST request to the scan API.
-2. A per-client-IP limiter checks the request counter.
-3. Requests above the configured limit are rejected with HTTP 429.
-4. The URL validator checks input, HTTP/HTTPS scheme, hostname, and port syntax/range.
-5. Valid URLs are passed to the scanner service and ML predictor.
-6. Authenticated successful scans are saved to scan history; guest scans are not persisted.
-7. Unexpected inference errors are logged server-side and a generic error response is returned.
+## 2. Protected request flow
 
-## Rate-limit policy
+```mermaid
+flowchart TD
+    A[POST /scanner/scan_api/] --> B{Allowed method?}
+    B -->|No| C[Return HTTP 405]
+    B -->|Yes| D[Check client-IP rate limit]
+    D --> E{Limit exceeded?}
+    E -->|Yes| F[Return HTTP 429]
+    E -->|No| G[Validate URL]
+    G --> H{Valid URL?}
+    H -->|No| I[Return validation error]
+    H -->|Yes| J[Run ML prediction]
+    J --> K{Prediction successful?}
+    K -->|No| L[Log exception and return generic error]
+    K -->|Yes| M{Authenticated user?}
+    M -->|Yes| N[Save ScanHistory]
+    M -->|No| O[Do not persist guest result]
+    N --> P[Return scan result]
+    O --> P
+```
 
-| Setting | Value |
-|---|---:|
+## 3. Rate-limit policy
+
+| Setting | Current value |
+|---|---|
 | Maximum requests | 10 |
-| Window | 60 seconds |
+| Time window | 60 seconds |
 | Key basis | Client IP digest |
-| Excess response | HTTP 429 |
+| Excess-request response | HTTP 429 |
+| Cache framework | Django cache |
+| Development backend | Local-memory cache |
 
-The limiter uses Django's cache framework. The PR configures local-memory cache for development. Local-memory cache is process-local and is not sufficient for consistent enforcement across multiple workers or instances. Use a shared cache backend (for example Redis) in such deployments. Proxy/load-balancer deployments must also configure and verify trusted client-IP handling; do not blindly trust arbitrary forwarded headers.
+The rate limiter is applied to the scan API. It is not part of the ML model and does not change the model's feature schema or prediction threshold.
 
-## Validation and error handling
+### Deployment limitation
 
-The validator accepts HTTP and HTTPS URLs and rejects missing/unsupported schemes, missing hostnames, malformed input, non-numeric/out-of-range ports, empty ports, and whitespace in the URL. Unexpected scan exceptions are recorded with server-side stack traces; the client receives a generic message rather than internal exception details.
+Django's local-memory cache is process-local. It does not provide one shared counter across multiple workers or application instances. A production multi-worker deployment should use a shared cache backend such as Redis and verify behaviour under concurrent requests.
 
-## Tests and validation status
+If the application is behind a reverse proxy or load balancer, configure trusted proxy/client-IP handling. Do not blindly trust arbitrary client-supplied forwarded headers.
 
-PR #27 adds automated tests for URL validation, successful scan API responses, the per-IP request limit, and generic error handling with server-side logging. The PR description explicitly states that the tests have **not yet been executed locally**. Run:
+## 4. URL validation
+
+The validator checks the submitted URL before the prediction service is called. The documented checks include:
+
+- Input is a non-empty string.
+- No whitespace is present in the URL.
+- Scheme is HTTP or HTTPS.
+- A hostname is present.
+- Port syntax is numeric when supplied.
+- Port value is within the valid range.
+- Malformed and unsupported URL forms are rejected.
+
+These checks validate URL syntax; they do not certify that the destination website is safe.
+
+## 5. Error handling
+
+Unexpected scan exceptions are logged server-side with diagnostic details. The client receives a generic error response rather than an internal stack trace or exception message.
+
+The API also distinguishes common request failures such as unsupported HTTP methods, invalid input and exceeded rate limits.
+
+## 6. Persistence and access control
+
+- Guest users may submit scan requests.
+- Guest scan results are not stored in the database.
+- Successful authenticated scans are saved in `ScanHistory`.
+- Scan-history page/API endpoints require authentication.
+- History queries are filtered to the currently authenticated user.
+
+The public scan endpoint does not make scan history public.
+
+## 7. Tests and verification
+
+PR #27 added tests for URL validation, scan API behaviour, rate limiting and generic error handling with server-side logging. The PR description recorded that these tests had not yet been executed locally at the time of that PR.
+
+Run the current tests before reporting a pass:
 
 ```bash
 python manage.py test scanner
 ```
 
-Do not describe these tests as passing until the command has been run and its result reviewed.
+A successful test run should be documented with the actual command output and execution date. Do not infer a passing result from the presence of tests.
 
-## Deployment boundary
+## 8. Production readiness checklist
 
-The current cache setting is for local development. A production deployment should use a shared cache, configure trusted proxy/client-IP handling, and verify rate-limit behaviour under concurrent requests and across workers. PR #27 does not claim production deployment or end-to-end browser validation.
+- [ ] Configure a shared cache backend for multi-worker deployments.
+- [ ] Configure and verify trusted proxy/client-IP handling.
+- [ ] Test rate limiting across workers and concurrent requests.
+- [ ] Verify logging configuration and log access controls.
+- [ ] Verify generic client errors do not expose internal details.
+- [ ] Run scanner tests in the target environment.
+- [ ] Perform an end-to-end scan with the real model artifact.
+- [ ] Review rate-limit thresholds against expected traffic.
+
+## 9. Related files
+
+- `scanner/views.py`
+- `scanner/rate_limit.py`
+- `scanner/validation.py`
+- `scanner/services.py`
+- `scanner/tests.py`
+- `ml_engine/predictor.py`
