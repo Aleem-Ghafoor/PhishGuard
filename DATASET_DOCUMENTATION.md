@@ -1,6 +1,8 @@
 # AI-Based Phishing URL Detection
 ## Dataset Documentation and Exploratory Data Analysis
 
+> **Scope clarification:** This document preserves the earlier six-feature dataset-preparation and EDA workflow. It is not the feature schema used by the current application inference pipeline. The current runtime feature extractor uses 21 URL features (`ml_engine/feature_extractor.py`). Use the current ML implementation and its documentation when describing live prediction inputs; do not treat the six-feature tables below as the current deployed inference schema.
+
 ### 1. Project Objective
 
 The objective of this project is to develop a machine learning system that identifies whether a given URL is legitimate or phishing. The system classifies URLs into two categories: `good` and `bad`.
