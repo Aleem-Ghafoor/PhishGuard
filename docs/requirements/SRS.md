@@ -2,8 +2,8 @@
 
 ## Software Requirements Specification (SRS)
 
-**Version:** 1.1
-**Date:** 9 December 2026
+**Version:** 1.2
+**Date:** 11 December 2026
 **Status:** Completed
 **Project:** PhishGuard — ML-Based Phishing URL Detection System
 
@@ -517,7 +517,7 @@ The following limitations describe the current implementation and should not be 
 2. Multi-worker rate limiting depends on Redis availability and consistent shared-cache configuration.
 3. No dedicated application-level administrator user-management workflow is implemented.
 4. The current development settings are not sufficient for production deployment without additional security configuration.
-5. The 3-second response-time target has not been established as a verified performance result in this document.
+5. A local sequential benchmark recorded 50 successful scan API requests, with all responses within 3 seconds (average 0.107 seconds; maximum 0.671 seconds; P95 0.127 seconds). This does not establish production or concurrent-load performance.
 6. The model's accuracy and other evaluation metrics must be supported by actual evaluation results before being reported as achieved.
 7. The current scanner analyzes URL characteristics and does not inspect website content.
 
@@ -563,6 +563,7 @@ Potential future improvements include:
 | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1.0     | 17 November 2026 | Initial SRS draft.                                                                                                                                                             |
 | 1.1     | 9 December 2026  | Corrected requirements and data model to match the current implementation; clarified guest scan behavior, model score, API behavior, security, and implementation limitations. |
+| 1.2     | 11 December 2026 | Aligned the performance limitation with the recorded local sequential benchmark and clarified that it is not production or concurrent-load evidence. |
 
 
 
