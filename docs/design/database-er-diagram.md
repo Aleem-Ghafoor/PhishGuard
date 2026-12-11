@@ -1,8 +1,8 @@
 # PhishGuard — Database ER Diagram
 
 **Version:** 1.1
-**Status:** Ready for Review
-**Date:** 9 December 2026
+**Status:** Reviewed
+**Date:** 11 December 2026
 
 ## 1. Database Overview
 
