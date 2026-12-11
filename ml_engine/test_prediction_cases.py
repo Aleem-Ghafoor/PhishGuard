@@ -115,4 +115,4 @@ if failed > 0:
     raise SystemExit(1)
 
 print("\nTEST RESULT: ALL TESTS PASSED")
-raise SystemExit(0)
+

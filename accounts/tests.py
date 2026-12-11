@@ -143,6 +143,42 @@ class AuthenticationTests(TestCase):
         self.assertIn('/accounts/login/', response.url)
 
 
+
+    # ---------------- PASSWORD CHANGE TESTS ----------------
+
+    def test_password_change_with_valid_data(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse('change_password'), {
+            'old_password': self.password,
+            'new_password1': 'NewStrongPass!583',
+            'new_password2': 'NewStrongPass!583',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse('profile'))
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('NewStrongPass!583'))
+
+        # User should remain logged in after password change.
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_password_change_with_incorrect_old_password(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse('change_password'), {
+            'old_password': 'WrongPassword!123',
+            'new_password1': 'NewStrongPass!583',
+            'new_password2': 'NewStrongPass!583',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse('profile'))
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.password))
+
     # ============================================================
     # BOUNDARY VALUE ANALYSIS (BVA) TEST CASES
     # ============================================================

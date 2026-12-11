@@ -1,0 +1,41 @@
+FR-07 — Saved Machine Learning Model Verification Evidence
+
+Requirement:
+The system shall classify valid URLs using the saved Machine Learning model.
+
+Implementation:
+- ml_engine/predictor.py
+- ml_engine/feature_extractor.py
+- scanner/services.py
+- ml_engine/model/random_forest_v3_group.pkl
+
+Verification Method:
+Direct execution of the predict_url() function using the saved model.
+
+Test Command:
+python manage.py shell -c "from ml_engine.predictor import predict_url; print(predict_url('https://example.com'))"
+
+Test Input:
+https://example.com
+
+Actual Output:
+{
+    'url': 'https://example.com',
+    'prediction': 'Legitimate',
+    'phishing_probability': 0.3354,
+    'threshold': 0.5
+}
+
+Verification Results:
+- Saved model loaded successfully.
+- URL features extracted successfully.
+- Model prediction completed successfully.
+- Phishing probability returned successfully.
+- Prediction: Legitimate.
+
+Overall Result: PASS
+
+Limitation:
+This evidence demonstrates successful real-model inference for one test URL. It is not a comprehensive model accuracy evaluation.
+
+Verification Status: Verified

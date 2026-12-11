@@ -1,0 +1,13 @@
+NFR-01 PERFORMANCE BENCHMARK
+Date: 2026-12-11T11:49:20
+Endpoint: http://127.0.0.1:8000/scanner/scan_api/
+Test URL: https://example.com
+Planned requests: 50
+Successful requests: 50
+Failed requests: 0
+Measured responses: 50
+Average response time: 0.107 seconds
+Minimum response time: 0.035 seconds
+Maximum response time: 0.671 seconds
+P95 response time: 0.127 seconds
+Responses within 3 seconds: 50

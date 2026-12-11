@@ -1,8 +1,11 @@
 """Lightweight per-client throttling for the public URL scan endpoint.
 
-The default Django local-memory cache is suitable for local development only.
-Deployments with multiple workers/instances should configure a shared cache
-backend (for example Redis) so all workers enforce the same limit.
+Rate-limit counters use Django's configured cache backend.
+The current project configuration uses Redis through django-redis.
+
+Multiple workers can share rate-limit counters when they use the
+same Redis instance and cache configuration. Redis availability
+is required for this shared rate-limiting behaviour.
 """
 from functools import wraps
 import hashlib

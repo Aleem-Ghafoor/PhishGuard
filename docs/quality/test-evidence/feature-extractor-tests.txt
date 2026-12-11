@@ -1,0 +1,8 @@
+test_detects_suspicious_words (ml_engine.test_feature_extractor.FeatureExtractorTests.test_detects_suspicious_words) ... ok
+test_extracts_all_21_features (ml_engine.test_feature_extractor.FeatureExtractorTests.test_extracts_all_21_features) ... ok
+test_extracts_expected_https_and_domain_features (ml_engine.test_feature_extractor.FeatureExtractorTests.test_extracts_expected_https_and_domain_features) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.010s
+
+OK

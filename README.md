@@ -80,11 +80,10 @@ The data engineering documentation for this project describes the **Phishing Sit
 The documented data preparation process includes:
 - Cleaning missing, empty, duplicate, and conflicting URL records.
 - Exploratory data analysis.
-- Extracting six numerical URL features.
-- Encoding labels as `good = 0` and `bad = 1`.
-- Creating an 80:20 stratified train-test split.
+- The dataset-preparation document records an earlier six-feature preparation stage, including label encoding and an 80:20 stratified split.
+- The current application inference pipeline uses the 21-feature extractor in `ml_engine/feature_extractor.py`; the six-feature dataset notes should not be read as the current inference schema.
 
-For the detailed dataset statistics, feature definitions, and preprocessing workflow, see **[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)**.
+For the historical dataset statistics and preparation details, see **[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)**.
 
 Dataset files are not included in the repository. The trained model is stored using **Git LFS**.
 
@@ -242,4 +241,4 @@ This project is developed for educational and academic purposes.
 
 ## Scanner hardening (PR #27)
 
-The scanner endpoint is public and protected by a per-client-IP limit of 10 POST requests per 60-second window. Invalid URL syntax and port values are rejected before inference. Unexpected inference failures are logged server-side while the API returns a generic error to the client. The development configuration uses Django's local-memory cache; multi-worker or multi-instance deployments must use a shared cache backend such as Redis. See [Scanner hardening notes](docs/scanner-hardening.md).
+The scanner endpoint is public and protected by a per-client-IP limit of 10 POST requests per 60-second window. Invalid URL syntax and port values are rejected before inference. Unexpected inference failures are logged server-side while the API returns a generic error to the client. The current Django configuration uses `django_redis.cache.RedisCache` at `redis://127.0.0.1:6379/1` for shared rate-limit counters across workers using the same Redis instance. The checked-in settings are development-oriented; production deployments must configure an appropriate Redis service and secure deployment settings. See [Scanner hardening notes](docs/implementation/scanner-hardening.md).

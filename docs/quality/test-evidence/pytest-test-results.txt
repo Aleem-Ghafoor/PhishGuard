@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/aleem/Projects/AI-project/PhishGuard/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/aleem/Projects/AI-project/PhishGuard
+collecting ... collected 6 items
+
+ml_engine/test_feature_extractor.py::FeatureExtractorTests::test_detects_suspicious_words PASSED [ 16%]
+ml_engine/test_feature_extractor.py::FeatureExtractorTests::test_extracts_all_21_features PASSED [ 33%]
+ml_engine/test_feature_extractor.py::FeatureExtractorTests::test_extracts_expected_https_and_domain_features PASSED [ 50%]
+ml_engine/test_predictor.py::PredictionThresholdTests::test_probability_above_threshold_is_phishing PASSED [ 66%]
+ml_engine/test_predictor.py::PredictionThresholdTests::test_probability_below_threshold_is_legitimate PASSED [ 83%]
+ml_engine/test_predictor.py::PredictionThresholdTests::test_probability_equal_to_threshold_is_phishing PASSED [100%]
+
+============================== 6 passed in 17.00s ==============================
