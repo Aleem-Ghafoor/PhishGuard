@@ -1,0 +1,8 @@
+test_probability_above_threshold_is_phishing (ml_engine.test_predictor.PredictionThresholdTests.test_probability_above_threshold_is_phishing) ... ok
+test_probability_below_threshold_is_legitimate (ml_engine.test_predictor.PredictionThresholdTests.test_probability_below_threshold_is_legitimate) ... ok
+test_probability_equal_to_threshold_is_phishing (ml_engine.test_predictor.PredictionThresholdTests.test_probability_equal_to_threshold_is_phishing) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.013s
+
+OK

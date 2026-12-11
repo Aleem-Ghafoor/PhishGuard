@@ -1,0 +1,62 @@
+
+NFR-10: Redis Shared Cache Multi-Worker Test
+
+Project: PhishGuard
+Requirement: NFR-10
+Test Type: Local Multi-Process Integration Test
+
+Objective:
+Verify that multiple Django server processes share the same
+rate-limit counter through Redis.
+
+Configuration:
+- Cache Backend: django-redis
+- Redis Address: 127.0.0.1:6379
+- Redis Database: 1
+- Rate Limit: 10 requests
+- Time Window: 60 seconds
+- Django Server Processes:
+  - Worker 1: http://127.0.0.1:8001
+  - Worker 2: http://127.0.0.1:8002
+
+Test Procedure:
+1. Start two Django server processes on ports 8001 and 8002.
+2. Send 6 scan API requests to Worker 1.
+3. Send another 6 scan API requests to Worker 2.
+4. Use the same client IP for both workers.
+5. Observe the HTTP response status codes.
+
+Test Results:
+
+Worker 1:
+- Requests: 6
+- HTTP 200: 6
+- HTTP 429: 0
+
+Worker 2:
+- Requests: 6
+- HTTP 200: 4
+- HTTP 429: 2
+
+Total:
+- Successful requests: 10
+- Rate-limited requests: 2
+
+Expected Behavior:
+The first 10 requests should be accepted.
+Requests exceeding the limit should return HTTP 429.
+
+Actual Behavior:
+The first 10 requests were accepted across both workers.
+The 11th and 12th requests were rejected with HTTP 429.
+
+Result: PASS
+
+Conclusion:
+Both Django server processes used the shared Redis cache
+to maintain a common rate-limit counter.
+
+Limitation:
+Testing was performed locally using two Django development
+server processes. Production deployment and concurrent
+multi-instance load testing were not performed.

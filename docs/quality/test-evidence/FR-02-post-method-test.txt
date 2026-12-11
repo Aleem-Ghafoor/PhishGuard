@@ -1,0 +1,33 @@
+FR-02 — POST Scan API Verification Evidence
+
+Requirement: The system shall accept scan requests through the POST scan API endpoint.
+
+Implementation: scanner/views.py — @require_POST decorator on scan_api.
+
+Test File: scanner/tests.py
+
+Test Class: ScanHistoryAPITests
+
+Test Case: test_scan_api_rejects_get_request
+
+Test Command:
+
+python manage.py test scanner.tests.ScanHistoryAPITests.test_scan_api_rejects_get_request -v 2
+
+Expected Result: GET request should be rejected with HTTP 405.
+
+Actual Result: HTTP 405 Method Not Allowed.
+
+Execution Summary:
+
+Total tests: 1
+
+Passed: 1
+
+Failed: 0
+
+Execution time: 0.042 seconds
+
+Overall Result: PASS
+
+Verification Status: Verified
