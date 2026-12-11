@@ -1,7 +1,7 @@
 """Create leakage-resistant, shared group-based splits for PhishGuard V1/V2/V3.
 
 Run from the project root:
-    python ml_engine/create_group_split.py
+    python source/PhishGuard/ml_engine/create_group_split.py
 
 All rows sharing the same six baseline V1 feature values are assigned to
 one partition. The exact same row indices are reused for V1, V2 and V3.

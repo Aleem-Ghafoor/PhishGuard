@@ -5,11 +5,7 @@ from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-# Support both local and GitHub folder structures
-if (BASE_DIR / "datasets" / "processed").exists():
-    DATA_DIR = BASE_DIR / "datasets" / "processed"
-else:
-    DATA_DIR = BASE_DIR / "dataset" / "proceed"
+DATA_DIR = BASE_DIR / "processed"
 
 INPUT_PATH = DATA_DIR / "url_features.csv"
 TRAIN_PATH = DATA_DIR / "train_features.csv"

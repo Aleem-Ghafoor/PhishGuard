@@ -3,11 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-# Support both local and GitHub folder structures
-if (BASE_DIR / "datasets" / "processed").exists():
-    DATA_DIR = BASE_DIR / "datasets" / "processed"
-else:
-    DATA_DIR = BASE_DIR / "dataset" / "proceed"
+DATA_DIR = BASE_DIR / "processed"
 
 INPUT_PATH = DATA_DIR / "cleaned_phishing_urls.csv"
 OUTPUT_PATH = DATA_DIR / "url_features.csv"

@@ -1,14 +1,14 @@
 """PhishGuard - Group-based Phase 2 model comparison.
 
 Compares V1, V2 and V3 on the group-isolated splits created by
-ml_engine/create_group_split.py. Identical baseline feature vectors are kept
+source/PhishGuard/ml_engine/create_group_split.py. Identical baseline feature vectors are kept
 entirely within either train or test. Labels: good -> 0, bad -> 1.
 
 Run from the project root:
-    python ml_engine/train_group_comparison.py
+    python source/PhishGuard/ml_engine/train_group_comparison.py
 
 This script does NOT overwrite Phase 2 results or the existing model artifact.
-It writes its outputs to ml_engine/results/group_phase2/.
+It writes its outputs to source/PhishGuard/ml_engine/results/group_phase2/.
 """
 
 from pathlib import Path
@@ -76,7 +76,7 @@ def load_dataset(train_filename, test_filename, version):
         raise FileNotFoundError(
             f"{version} group split files were not found in: {DATA_DIR}\n"
             f"Expected: {train_filename} and {test_filename}\n"
-            "Run: python ml_engine/create_group_split.py"
+            "Run: python source/PhishGuard/ml_engine/create_group_split.py"
         )
 
     train_df = pd.read_csv(train_path)
@@ -248,7 +248,7 @@ def run():
     if not metadata_path.exists():
         raise FileNotFoundError(
             f"Missing split metadata: {metadata_path}\n"
-            "Run: python ml_engine/create_group_split.py"
+            "Run: python source/PhishGuard/ml_engine/create_group_split.py"
         )
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     if metadata.get("group_overlap_count") != 0:

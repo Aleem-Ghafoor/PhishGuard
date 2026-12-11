@@ -5,7 +5,7 @@ Trains the V3 Random Forest using the existing group-isolated
 training split and saves a separate model artifact.
 
 Run from project root:
-    python ml_engine/train_final_v3.py
+    python source/PhishGuard/ml_engine/train_final_v3.py
 
 Does NOT overwrite the existing V1 model.
 """

@@ -5,7 +5,7 @@ Compares V1, V2 and V3 using identical train/test row splits.
 Labels are explicitly encoded as: good -> 0, bad -> 1.
 
 Run from the project root:
-    python ml_engine/train_comparison.py
+    python source/PhishGuard/ml_engine/train_comparison.py
 
 The test set is held out until final evaluation. Threshold selection is
 performed only on a validation split carved out of the training data.
