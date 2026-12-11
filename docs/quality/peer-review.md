@@ -139,7 +139,7 @@ These reviews contributed to improving the project's code quality, testing pract
 
 Some recommendations require separate implementation verification before they can be considered fully resolved.
 
-## 7. Review Evidence
+## 6. Review Evidence
 
 All review records are available through the following GitHub pull requests:
 
