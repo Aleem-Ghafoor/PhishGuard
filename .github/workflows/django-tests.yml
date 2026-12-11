@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - member-1/auth-whitebox-testing
+      - feature/software-engineering-docs
 
   pull_request:
     branches:
@@ -12,8 +13,9 @@ on:
 
 jobs:
   test:
-    name: Run Django Tests
+    name: Django and Selenium Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     services:
       redis:
@@ -40,7 +42,7 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Install Dependencies
+      - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -53,3 +55,53 @@ jobs:
 
       - name: Run Scanner Tests
         run: python manage.py test scanner -v 2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: tests/automation/selenium/package-lock.json
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Install Selenium Dependencies
+        working-directory: tests/automation/selenium
+        run: npm ci
+
+      - name: Prepare Django Database
+        run: python manage.py migrate --noinput
+
+      - name: Start Django Server
+        run: |
+          nohup python manage.py runserver 127.0.0.1:8000 > /tmp/phishguard-django.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:8000/accounts/login/; then
+              echo "Django server is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Django server did not become ready."
+          cat /tmp/phishguard-django.log
+          exit 1
+
+      - name: Run Selenium Browser Tests
+        working-directory: tests/automation/selenium
+        env:
+          BASE_URL: "http://127.0.0.1:8000"
+          TEST_PASSWORD: "CI-only-Test-Password-123!"
+          HEADLESS: "true"
+        run: npm test
+
+      - name: Upload Selenium Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-test-evidence
+          path: |
+            tests/automation/selenium/logs/
+            tests/automation/selenium/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
