@@ -124,6 +124,137 @@ class ScanAPITests(TestCase):
             "Something went wrong while scanning. Please try again.",
         )
 
+    def test_scan_api_returns_400_for_invalid_url(self):
+        with patch("scanner.views.scan_url") as mock_scan_url:
+            response = self.client.post(
+                "/scanner/scan_api/",
+                {"url": "invalid-url"},
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["success"])
+        self.assertIn("message", response.json())
+        mock_scan_url.assert_not_called()
+
+
+class ScanHistoryAPITests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def create_user(self, email):
+        from accounts.models import CustomUser
+
+        user = CustomUser(
+            email=email,
+            first_name="Test",
+            last_name="User",
+            is_active=True,
+        )
+        user.set_password("StrongPass!482")
+        user.save()
+        return user
+
+    def test_scan_api_rejects_get_request(self):
+        response = self.client.get("/scanner/scan_api/")
+        self.assertEqual(response.status_code, 405)
+
+    @patch("scanner.views.scan_url")
+    def test_authenticated_scan_is_saved_to_history(self, mock_scan_url):
+        from scanner.models import ScanHistory
+
+        user = self.create_user("scanner@example.com")
+        self.client.force_login(user)
+
+        mock_scan_url.return_value = {
+            "url": "https://example.com",
+            "prediction": "Legitimate",
+            "phishing_probability": 0.12,
+            "threshold": 0.5,
+        }
+
+        response = self.client.post(
+            "/scanner/scan_api/",
+            {"url": "https://example.com"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        scan = ScanHistory.objects.get()
+        self.assertEqual(scan.user, user)
+        self.assertEqual(scan.url, "https://example.com")
+
+    def test_scan_history_belongs_to_correct_user(self):
+        from scanner.models import ScanHistory
+
+        user1 = self.create_user("user1@example.com")
+        user2 = self.create_user("user2@example.com")
+
+        scan = ScanHistory.objects.create(
+            user=user1,
+            url="https://user1.example.com",
+            prediction="Legitimate",
+            phishing_probability=0.1,
+        )
+
+        self.assertEqual(scan.user, user1)
+        self.assertNotEqual(scan.user, user2)
+
+    def test_user_can_only_retrieve_own_scan_history(self):
+        from scanner.models import ScanHistory
+
+        user1 = self.create_user("user1@example.com")
+        user2 = self.create_user("user2@example.com")
+
+        ScanHistory.objects.create(
+            user=user1,
+            url="https://user1.example.com",
+            prediction="Legitimate",
+            phishing_probability=0.1,
+        )
+        ScanHistory.objects.create(
+            user=user2,
+            url="https://user2.example.com",
+            prediction="Phishing",
+            phishing_probability=0.9,
+        )
+
+        self.client.force_login(user1)
+        response = self.client.get("/scanner/history/api/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total_count"], 1)
+        self.assertEqual(
+            response.json()["scans"][0]["url"],
+            "https://user1.example.com",
+        )
+
+    def test_scan_history_is_ordered_newest_first(self):
+        from scanner.models import ScanHistory
+
+        user = self.create_user("history@example.com")
+
+        older = ScanHistory.objects.create(
+            user=user,
+            url="https://older.example.com",
+            prediction="Legitimate",
+            phishing_probability=0.1,
+        )
+        newer = ScanHistory.objects.create(
+            user=user,
+            url="https://newer.example.com",
+            prediction="Phishing",
+            phishing_probability=0.9,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get("/scanner/history/api/")
+
+        self.assertEqual(response.status_code, 200)
+        scans = response.json()["scans"]
+
+        self.assertEqual(scans[0]["url"], newer.url)
+        self.assertEqual(scans[1]["url"], older.url)
+
+
 class ScannerServiceTests(SimpleTestCase):
 
     @patch("scanner.services.predict_url")
@@ -144,3 +275,5 @@ class ScannerServiceTests(SimpleTestCase):
 
         self.assertEqual(result, expected_result)
         mock_predict_url.assert_called_once_with("https://example.com")
+
+
