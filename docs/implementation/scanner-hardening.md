@@ -39,9 +39,9 @@ flowchart TD
 | Key basis               | Client IP digest                              |
 | Excess-request response | HTTP 429                                      |
 | Cache framework         | Django cache                                  |
-| Configured backend      | `Redis (django_redis.cache.RedisCache)    ` |
+| Configured backend      | `Redis (django_redis.cache.RedisCache)`     |
 | Redis database          | 1                                             |
-| Redis address           | `redis://127.0.0.1:6379/1`                 |
+| Redis address          | `redis://127.0.0.1:6379/1`                  |
 
 The rate limiter is applied to the scan API. It is not part of the ML model and does not change the model's feature schema or prediction threshold.
 
@@ -94,9 +94,14 @@ The public scan endpoint does not make scan history public.
 
 ## 7. Tests and verification
 
-PR #27 added tests for URL validation, scan API behaviour, rate limiting and generic error handling with server-side logging. The PR description recorded that these tests had not yet been executed locally at the time of that PR.
+PR #27 added tests for URL validation, scan API behaviour, rate limiting and generic error handling with server-side logging. The PR description recorded that these tests had not yet been executed locally at the time of that PR. Subsequent evidence is recorded in the current Django test report and GitHub Actions runs. The historical PR note is retained for accuracy.
 
-Run the current tests before reporting a pass:
+Current recorded evidence:
+
+- Django test report: `docs/quality/test-evidence/django-test-results.txt` (38 tests passed).
+- GitHub Actions run [#23](https://github.com/Aleem-Ghafoor/PhishGuard/actions/runs/48836658396) and [#24](https://github.com/Aleem-Ghafoor/PhishGuard/actions/runs/48836668684): Django and Selenium suites passed.
+
+Run the current tests before reporting a new pass:
 
 ```bash
 python manage.py test scanner
@@ -115,7 +120,7 @@ A successful test run should be documented with the actual command output and ex
 - [ ] Perform an end-to-end scan with the real model artifact.
 - [ ] Review rate-limit thresholds against expected traffic.
 
-## 9.Related files
+## 9. Related files
 
 - [`scanner/views.py`](../../scanner/views.py)
 - [`scanner/rate_limit.py`](../../scanner/rate_limit.py)
