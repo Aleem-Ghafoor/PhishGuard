@@ -196,16 +196,16 @@ sequenceDiagram
 
 The sequences were checked against the following implementation files:
 
-- `PhishGuard/urls.py`
-- `accounts/urls.py`
-- `accounts/views.py`
-- `accounts/form.py`
-- `scanner/urls.py`
-- `scanner/views.py`
-- `scanner/validation.py`
-- `scanner/rate_limit.py`
-- `scanner/services.py`
-- `ml_engine/predictor.py`
+- [`PhishGuard/urls.py`](../../PhishGuard/urls.py)
+- [`accounts/urls.py`](../../accounts/urls.py)
+- [`accounts/views.py`](../../accounts/views.py)
+- [`accounts/form.py`](../../accounts/form.py)
+- [`scanner/urls.py`](../../scanner/urls.py)
+- [`scanner/views.py`](../../scanner/views.py)
+- [`scanner/validation.py`](../../scanner/validation.py)
+- [`scanner/rate_limit.py`](../../scanner/rate_limit.py)
+- [`scanner/services.py`](../../scanner/services.py)
+- [`ml_engine/predictor.py`](../../ml_engine/predictor.py)
 
 ## 8. Implementation Notes
 
@@ -217,4 +217,4 @@ The sequences were checked against the following implementation files:
 - Scan history is restricted to the currently authenticated user.
 - Registration creates a `CustomUser` account but does not automatically log the user in.
 - Successful login redirects to the dashboard.
-- Successful logout redirects to the home pag
+- Successful logout redirects to the home page.

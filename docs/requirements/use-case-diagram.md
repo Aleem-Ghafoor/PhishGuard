@@ -1,4 +1,3 @@
-
 # PhishGuard — Use Case Diagram
 
 **Project:** PhishGuard
@@ -162,7 +161,7 @@ These features may be considered for future versions.
 
 ## 9. References
 
-- `docs/requirements/SRS.md`
-- `docs/requirements/use-case-specifications.md`
+- [Software Requirements Specification](SRS.md)
+- [Use Case Specifications](use-case-specifications.md)
 
 **End of Document**

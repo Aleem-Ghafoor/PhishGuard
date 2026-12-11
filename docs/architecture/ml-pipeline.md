@@ -89,7 +89,7 @@ The V3 work uses a group-aware data split to reduce leakage between related URL 
 
 The scanner API applies a per-client-IP limit of 10 requests per 60-second window. URL validation and rate limiting are request controls around the model; they are not model features and do not change the model's 21-feature schema.
 
-The development configuration uses Django's local-memory cache. A shared cache is required for consistent rate limiting across multiple workers or instances.
+The configured Django cache backend is Redis (`django_redis.cache.RedisCache`). Rate-limit counters are shared through Redis when application workers use the same Redis instance and cache configuration.
 
 ## 8. Limitations and verification
 

@@ -46,7 +46,7 @@ No named Gang of Four pattern is asserted in this document. In particular:
 ## 5. Design trade-offs and limitations
 
 - Separating ML inference from HTTP handling makes the prediction component easier to inspect independently, but the scanner view remains responsible for validation, persistence and response construction.
-- Per-IP throttling protects the public scan endpoint, but local-memory cache is process-local and is not a distributed rate limiter.
+- Per-IP throttling protects the public scan endpoint. Shared rate-limit counters depend on the configured Redis backend being available and consistently configured across workers.
 - Saving only authenticated users' successful scans avoids retaining guest history, but guest users cannot retrieve previous scans.
 - The current URL-only analysis avoids automatically contacting submitted sites, but it cannot inspect page content, redirects or runtime behaviour.
 

@@ -78,4 +78,4 @@ The rate limiter uses Django's cache framework; its counters are transient cache
 
 The public scan API uses a per-client-IP rate limiter. The configured policy allows 10 requests within a 60-second window and returns HTTP 429 when the limit is exceeded. The limiter stores counters through Django's cache framework.
 
-The current local-memory cache is intended for development or single-process use. Production deployments with multiple workers or instances require a shared cache, such as Redis. URL validation is performed before model inference. Unexpected scan exceptions are logged by the scanner view, and the API returns a generic JSON error response.
+The configured cache backend is Redis (`django_redis.cache.RedisCache`). Shared counters can support consistent rate limiting across workers when they use the same Redis instance and cache configuration. URL validation is performed before model inference. Unexpected scan exceptions are logged by the scanner view, and the API returns a generic JSON error response.

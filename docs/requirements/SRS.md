@@ -1,4 +1,3 @@
-
 # PhishGuard
 
 ## Software Requirements Specification (SRS)
@@ -181,7 +180,7 @@ The prediction is an automated estimate and does not guarantee that a website is
 - Submitted URLs are not automatically visited or executed.
 - Scan-history records require an associated authenticated user.
 - Guest scans are not stored in the current database implementation.
-- The current rate limiter uses Django local-memory cache and is not shared across multiple application processes.
+- The current rate limiter uses the configured Redis cache backend. Consistent multi-worker enforcement depends on shared Redis configuration and availability.
 - A model prediction is an estimate and may produce false positives or false negatives.
 
 ---
@@ -489,7 +488,7 @@ The model contains:
 - Submitted URLs shall not be automatically fetched or executed.
 - Production deployment shall use HTTPS and appropriate secure settings.
 
-**Implementation note:** The current development configuration uses local-memory caching for rate limiting. This does not provide a shared request counter across multiple application workers or instances. Production deployment requires a shared cache for consistent enforcement.
+**Implementation note:** The current development configuration uses Redis (`django_redis.cache.RedisCache`) for rate-limit caching. Consistent counters across multiple application workers require them to use the same Redis instance and cache configuration.
 
 ---
 
@@ -515,7 +514,7 @@ The model contains:
 The following limitations describe the current implementation and should not be interpreted as completed features:
 
 1. Guest scans are not saved in the database.
-2. The current rate limiter uses local-memory cache and is not distributed across multiple application instances.
+2. Multi-worker rate limiting depends on Redis availability and consistent shared-cache configuration.
 3. No dedicated application-level administrator user-management workflow is implemented.
 4. The current development settings are not sufficient for production deployment without additional security configuration.
 5. The 3-second response-time target has not been established as a verified performance result in this document.
@@ -565,6 +564,17 @@ Potential future improvements include:
 | 1.0     | 17 November 2026 | Initial SRS draft.                                                                                                                                                             |
 | 1.1     | 9 December 2026  | Corrected requirements and data model to match the current implementation; clarified guest scan behavior, model score, API behavior, security, and implementation limitations. |
 
----
+
+
+## 19. Related Documentation
+
+- [Use Case Diagram](use-case-diagram.md)
+- [Use Case Specifications](use-case-specifications.md)
+- [Class Diagram](../design/class-diagram.md)
+- [Database ER Diagram](../design/database-er-diagram.md)
+- [Activity Diagram](../design/activity-diagram.md)
+- [Domain Model](../design/domain-model.md)
+
+
 
 **End of Document**

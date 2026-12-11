@@ -1,5 +1,3 @@
-
-
 # Backend Class Design
 
 **Project:** PhishGuard
@@ -140,17 +138,15 @@ flowchart TD
 - The ML predictor handles feature extraction and model inference through the ML pipeline.
 - Standalone functions should not be represented as classes simply to make the UML diagram appear object-oriented.
 
-## 8. Verification References
+## Verification References
 
-The documented components were checked against:
-
-- `accounts/models.py`
-- `accounts/form.py`
-- `accounts/views.py`
-- `scanner/models.py`
-- `scanner/views.py`
-- `scanner/validation.py`
-- `scanner/services.py`
-- `ml_engine/predictor.py`
+- [`accounts/models.py`](../../accounts/models.py)
+- [`accounts/form.py`](../../accounts/form.py)
+- [`accounts/views.py`](../../accounts/views.py)
+- [`scanner/models.py`](../../scanner/models.py)
+- [`scanner/views.py`](../../scanner/views.py)
+- [`scanner/validation.py`](../../scanner/validation.py)
+- [`scanner/services.py`](../../scanner/services.py)
+- [`ml_engine/predictor.py`](../../ml_engine/predictor.py)
 
 The class relationships and function responsibilities reflect the inspected implementation.

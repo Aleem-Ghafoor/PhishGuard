@@ -1,4 +1,3 @@
-
 # Domain Model
 
 **Project:** PhishGuard
@@ -64,34 +63,36 @@ This document describes the persistent domain entities implemented in PhishGuard
 - Deleting a user also deletes their associated scan-history records because the relationship uses cascade deletion.
 - Guest scans are not persisted in the `ScanHistory` model.
 
+
+
 ## 4. Mermaid Class Diagram
 
+```mermaid
 classDiagram
-class AbstractUser {
-+authentication fields
-+first_name
-+last_name
-}
+    class AbstractUser {
+        +authentication fields
+        +first_name
+        +last_name
+    }
 
-```
-class CustomUser {
-    -username = None
-    +email
-    +USERNAME_FIELD = email
-    +REQUIRED_FIELDS
-}
+    class CustomUser {
+        -username = None
+        +email
+        +USERNAME_FIELD = email
+        +REQUIRED_FIELDS
+    }
 
-class ScanHistory {
-    +user
-    +url
-    +prediction
-    +phishing_probability
-    +scanned_at
-    +__str__()
-}
+    class ScanHistory {
+        +user
+        +url
+        +prediction
+        +phishing_probability
+        +scanned_at
+        +__str__()
+    }
 
-AbstractUser <|-- CustomUser
-CustomUser "1" --> "0..*" ScanHistory : scan_history
+    AbstractUser <|-- CustomUser
+    CustomUser "1" --> "0..*" ScanHistory
 ```
 
 ## 5. Explicit Exclusions

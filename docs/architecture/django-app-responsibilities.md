@@ -195,7 +195,7 @@ The diagram shows the scan request path. Account authentication is provided by D
 
 - URL validation occurs before model inference.
 - The public scan API is limited to 10 requests per client IP per 60-second window.
-- The development configuration uses local-memory cache, which is not shared across multiple workers.
+- The configured Redis cache backend stores rate-limit counters; consistent enforcement across workers depends on shared Redis configuration and availability.
 - Scan-history endpoints require authentication and return only the current user's records.
 - Unexpected scan errors are logged server-side and generic errors are returned to clients.
 - Submitted URLs are analyzed as strings; the application does not automatically visit or execute them.

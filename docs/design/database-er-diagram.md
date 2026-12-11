@@ -1,4 +1,3 @@
-
 # PhishGuard — Database ER Diagram
 
 **Version:** 1.1
@@ -130,22 +129,25 @@ The scanner also uses cache-based data for request throttling.
 
 - The rate limiter tracks requests by client IP.
 - The limit is 10 requests within 60 seconds.
-- The development configuration uses Django's local-memory cache.
+- The current Django cache configuration uses the Redis backend
+  (django_redis.cache.RedisCache) at redis://127.0.0.1:6379/1.
 - Cache data is temporary and is not a relational database entity.
-- A shared cache backend is required for consistent enforcement across multiple application workers.
+- Redis provides a shared cache for consistent rate-limit counters
+  across application workers when they use the same Redis instance
+  and cache configuration.
 
 For this reason, cache data is not included in the ER diagram.
 
 ## 8. Implementation References
 
-| Component                    | Source File                             |
-| ---------------------------- | --------------------------------------- |
-| CustomUser model             | `accounts/models.py`                  |
-| ScanHistory model            | `scanner/models.py`                   |
-| CustomUser migration         | `accounts/migrations/0001_initial.py` |
-| ScanHistory migration        | `scanner/migrations/0001_initial.py`  |
-| Scan persistence logic       | `scanner/views.py`                    |
-| Rate-limiting implementation | `scanner/rate_limit.py`               |
+- [`accounts/models.py`](../../accounts/models.py)
+- [`scanner/models.py`](../../scanner/models.py)
+- [`accounts/migrations/0001_initial.py`](../../accounts/migrations/0001_initial.py)
+- [`scanner/migrations/0001_initial.py`](../../scanner/migrations/0001_initial.py)
+- [`scanner/views.py`](../../scanner/views.py)
+- [`scanner/rate_limit.py`](../../scanner/rate_limit.py)
+
+
 
 ## 9. Revision History
 

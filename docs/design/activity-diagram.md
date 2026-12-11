@@ -1,4 +1,3 @@
-
 # URL Scanning Activity Diagram
 
 **Project:** PhishGuard
@@ -94,15 +93,13 @@ flowchart TD
 | Rate limit exceeded                      | 429 Too Many Requests     |
 | Unexpected scanning or persistence error | 500 Internal Server Error |
 
-## 6. Verification References
+## Verification References
 
-The activity flow was checked against:
-
-- `scanner/views.py`
-- `scanner/validation.py`
-- `scanner/rate_limit.py`
-- `scanner/services.py`
-- `ml_engine/predictor.py`
-- `scanner/models.py`
+- [`scanner/views.py`](../../scanner/views.py)
+- [`scanner/validation.py`](../../scanner/validation.py)
+- [`scanner/rate_limit.py`](../../scanner/rate_limit.py)
+- [`scanner/services.py`](../../scanner/services.py)
+- [`ml_engine/predictor.py`](../../ml_engine/predictor.py)
+- [`scanner/models.py`](../../scanner/models.py)
 
 The diagram represents the current scan API implementation rather than a proposed future workflow.

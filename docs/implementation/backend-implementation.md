@@ -85,7 +85,7 @@ The scan API itself is intentionally public. Do not confuse public scan access w
 
 ## 8. Rate limiting
 
-The scan API is limited to 10 requests per client IP within a 60-second window. The implementation uses Django's cache framework. The configured local-memory cache is process-local; a shared cache backend is needed for consistent enforcement across multiple workers or application instances.
+The scan API is limited to 10 requests per client IP within a 60-second window. The implementation uses Django's cache framework with the configured Redis backend (`django_redis.cache.RedisCache`). Consistent enforcement across multiple workers depends on all workers using the same Redis instance and cache configuration.
 
 When deployed behind a proxy or load balancer, trusted client-IP handling must be configured carefully. Arbitrary forwarded headers must not be trusted.
 
@@ -115,7 +115,7 @@ Also verify a real scan using the configured model artifact in the intended envi
 - Guest scans are not stored.
 - History is restricted to the authenticated owner.
 - The scanner analyzes URL strings and does not automatically visit submitted websites.
-- Local-memory cache is not suitable for distributed rate limiting.
+- Multi-worker rate limiting depends on Redis availability and shared cache configuration.
 - Production deployment and end-to-end verification must be assessed separately.
 
 ## 12. Related documentation
