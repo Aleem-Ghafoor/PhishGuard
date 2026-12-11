@@ -3,7 +3,7 @@
 
 **Project:** PhishGuard
 **Owner:** Member 2 — Requirements and Design
-**Version:** 1.2
+**Version:** 1.3
 **Date:** 11 December 2026
 **Status:** Updated against SRS v1.1 and available implementation and test evidence
 
@@ -76,7 +76,7 @@ The matrix identifies implemented functionality, existing test coverage, verifie
 
 | Requirement ID | Requirement Summary                                                                            | Implementation Reference / Evidence                                                                                                                                                                                             | Status      |
 | -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| NFR-01         | Return scan results within 3 seconds under a defined test environment and workload.            | `scripts/nfr01_benchmark.py`, `docs/quality/test-evidence/NFR-01-performance-benchmark.txt` — 50 successful requests; average 0.107s, maximum 0.671s, P95 0.127s; all responses within 3 seconds.                          | Verified    |
+| NFR-01         | Return scan results within 3 seconds under a defined test environment and workload.            | `scripts/nfr01_benchmark.py`, `docs/quality/test-evidence/NFR-01-performance-benchmark.txt` — local sequential benchmark: 50 successful requests; average 0.107s, maximum 0.671s, P95 0.127s; all responses within 3 seconds. This does not establish production or concurrent-load performance.                          | Verified    |
 | NFR-02         | Handle passwords through Django's secure password-hashing facilities.                          | `accounts/models.py::CustomUser` inherits Django's `AbstractUser`; Django authentication and password-hashing facilities are used.                                                                                          | Implemented |
 | NFR-03         | Ensure authenticated users can only access their own scan-history records.                     | `scanner/views.py::scan_history_api`, `scanner/tests.py::ScanHistoryAPITests` — user-specific history tests passed.                                                                                                        | Verified    |
 | NFR-04         | Maintain separate modules for account management, scanning, validation, and ML inference.      | `accounts/`, `scanner/`, `scanner/validation.py`, `ml_engine/` — separate module structure.                                                                                                                            | Implemented |
@@ -87,7 +87,16 @@ The matrix identifies implemented functionality, existing test coverage, verifie
 | NFR-09         | Maintain the feature schema expected by the saved ML model.                                    | `ml_engine/feature_extractor.py`, `ml_engine/predictor.py` — schema validation and feature ordering; 3 feature-extractor tests passed.                                                                                     | Verified    |
 | NFR-10         | Use a shared cache for rate limiting in multi-worker or multi-instance deployments.            | `scanner/rate_limit.py`, `PhishGuard/settings.py` — Redis shared cache configured; two Django server processes tested. First 10 requests returned HTTP 200 and subsequent requests returned HTTP 429 across both workers.  | Verified    |
 
-## 5. Verification Summary
+## 5. CI and Test-Run Evidence
+
+The recorded GitHub Actions runs below completed successfully on the documentation branch:
+
+- [CI run #23](https://github.com/Aleem-Ghafoor/PhishGuard/actions/runs/48836658396) — 38 Django tests (16 Accounts and 22 Scanner) and Selenium browser tests TC-06, TC-08, and TC-09 passed.
+- [CI run #24](https://github.com/Aleem-Ghafoor/PhishGuard/actions/runs/48836668684) — the same workflow and test suites passed on the pull-request update.
+
+The scanner API test that mocks `scan_url` verifies the API response contract, not saved-model inference by itself. The separate Selenium TC-06 scan and the recorded real-model check are the evidence for the practical scan path. These CI runs do not constitute production load testing.
+
+## 6. Verification Summary
 
 | Requirement Category                           | Total Requirements |     Verified | Implemented |
 | ---------------------------------------------- | -----------------: | -----------: | ----------: |
@@ -97,7 +106,7 @@ The matrix identifies implemented functionality, existing test coverage, verifie
 
 **Note:** "Implemented" means supporting implementation has been identified, but the requirement does not yet have the same level of executed test evidence as a Verified requirement. Verification status reflects the evidence recorded in this matrix.
 
-## 6. Conclusion
+## 7. Conclusion
 
 The Requirements Traceability Matrix maps all 25 functional requirements and 10 non-functional requirements to their implementation references and available verification evidence.
 
